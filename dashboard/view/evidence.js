@@ -1,4 +1,4 @@
-// KILN view: the model's held-out tests and the ledger of all protocols, each in exactly one lane.
+// KILN view: the model's held-out tests, then every protocol in exactly one lane.
 (function (K) {
   'use strict';
   const V = K.view;
@@ -11,6 +11,19 @@
   E.ledgerBar = (radar) => el('div.ledger-bar', E.ORDER.map((l) => el('span', { style: `width:${(100 * (radar.lanes[l] || 0)) / radar.all.length}%;background:${E.LANE_COLOR[l]}`, title: l })));
 
   const termTable = (head, rows, cells) => el('table.fall', el('tr', head.map((h) => el('th', h))), rows.map((t) => el('tr', el('td', t.label), cells(t).map((c) => el('td.r.num', c)), el(`td.${VERDICT[t.verdict]}`, t.verdict))));
+
+  const ledger = (radar) => {
+    const legend = el('div.legend', E.ORDER.map((l) => el('span', V.html('i', ''), `${K.universe.LANE_LABEL[l]}: ${radar.lanes[l] || 0}`)));
+    legend.querySelectorAll('i').forEach((n, i) => (n.style.background = E.LANE_COLOR[E.ORDER[i]]));
+    const listOf = (lane) => radar.all.filter((r) => r.lane === lane).sort((a, b) => (b.p.mcap_usd || b.p.tvl_usd) - (a.p.mcap_usd || a.p.tvl_usd)).slice(0, 8);
+    return [
+      el('div.card', el('h3', `Every one of ${radar.all.length} protocols, in exactly one lane`), E.ledgerBar(radar), legend,
+        el('p.muted', 'Ranked lanes record no token. Traded tokens stay off the board; the size curve is fitted on them. Set-aside rows record no token but wrap, stake or bridge one that trades, or are an exchange\'s book.')),
+      el('div.cols2',
+        el('div.card', el('h3', 'Tokens that trade: the priced comparables'), el('table.fall', listOf('comp').map((r) => el('tr', el('td', r.p.name, el('span.sub', `${r.p.category} · ${r.p.symbol}`)), el('td.r.num', V.money(r.p.tvl_usd)), el('td.r.num', `cap ${V.money(r.p.mcap_usd)}`))))),
+        el('div.card', el('h3', 'Set aside, with the reason'), el('table.fall', listOf('aside').map((r) => el('tr', el('td', r.p.name), el('td.muted', r.reason), el('td.r.num', V.money(r.p.tvl_usd))))))),
+    ];
+  };
 
   E.renderModel = function renderModel(root, radar) {
     const cs = radar.curveSel;
@@ -29,9 +42,7 @@
           el('p.muted', `Bands are the kept curve's own leave-one-out misses: ×${(10 ** -b.p25).toFixed(2)} down to ×${(10 ** b.p75).toFixed(2)} up for P25–P75. Rank ranges come from ${K.radar.BOOT} refits of both models on resampled peers.`),
           el('p', `Median miss ${V.x(cs.loo)} held out vs ${V.x(cs.flatLoo)} for a flat multiple: the curve is a measured improvement, and its width is printed on every row.`)),
       ),
-      el('div.cols2',
-        el('div.card', el('h3', 'Size curve on all traded peers'), V.charts.sizeCurve(radar, null, 640, 360)),
-        el('div.card', el('h3', 'Token clock for a mid-board protocol'), V.charts.clock(radar, null, 640, 360))),
+      ...ledger(radar),
       el('div.card', el('h3', 'Farm cost assumptions (stated, editable in the board sandbox)'),
         el('p', `Gas per transaction: ${Object.entries(K.farm.GAS).map(([k, v]) => `${k} $${v}`).join(' · ')} · any other chain $0.25. Bridging off Ethereum: $1 + one transaction.`),
         el('p', Object.values(K.farm.PLAYBOOKS).map((p) => `${p.kind}: ${p.tx} tx, ${p.setup} min setup, earns ${(p.yield * 100).toFixed(1)}%`).join(' · ')),
@@ -39,19 +50,4 @@
     );
   };
 
-  E.renderLedger = function renderLedger(root, radar) {
-    const total = radar.all.length;
-    const order = E.ORDER;
-    const bar = E.ledgerBar(radar);
-    const legend = el('div.legend', order.map((l) => el('span', V.html('i', ''), `${K.universe.LANE_LABEL[l]}: ${radar.lanes[l] || 0}`)));
-    legend.querySelectorAll('i').forEach((n, i) => (n.style.background = E.LANE_COLOR[order[i]]));
-    const listOf = (lane, n) => radar.all.filter((r) => r.lane === lane).sort((a, b) => (b.p.mcap_usd || b.p.tvl_usd) - (a.p.mcap_usd || a.p.tvl_usd)).slice(0, n);
-    root.replaceChildren(
-      el('div.card', el('h3', `Every one of ${total} protocols, in exactly one lane`), bar, legend,
-        el('p.muted', 'Ranked lanes record no token. Traded tokens are kept off the board and priced by the market; set-aside rows record no token but wrap, stake or bridge one that trades, or are an exchange\'s book.')),
-      el('div.cols2',
-        el('div.card', el('h3', 'Tokens that trade: the priced comparables'), el('table.fall', listOf('comp', 18).map((r) => el('tr', el('td', r.p.name, el('span.sub', `${r.p.category} · ${r.p.symbol}`)), el('td.r.num', V.money(r.p.tvl_usd)), el('td.r.num', `cap ${V.money(r.p.mcap_usd)}`))))),
-        el('div.card', el('h3', 'Set aside, with the reason'), el('table.fall', listOf('aside', 18).map((r) => el('tr', el('td', r.p.name), el('td.muted', r.reason), el('td.r.num', V.money(r.p.tvl_usd))))))),
-    );
-  };
 })(globalThis.KILN);

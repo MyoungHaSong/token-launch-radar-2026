@@ -25,7 +25,7 @@
     const f = r.farm;
     const a = radar.assumptions;
     return el('div.card',
-      el('h3', `Farm plan · ${f.pb.kind} on ${f.chain}`),
+      el('h3', `Farm plan · ${f.pb.kind} on ${K.farm.chainName(f.chain)}`),
       el('table.plan.fall', el('tbody',
         r.steps.map((s, i) => el('tr', el('td', i + 1), el('td', s.text), el('td', s.cost), el('td', s.time))),
         el('tr.total', el('td', ''), el('td', `Total: gas ${V.money(f.gas)} + carry ${V.money(f.carry)}; hands-on ${f.hours.toFixed(1)} h over ${a.weeks} weeks`), el('td', V.money(f.gas + f.carry)), el('td', `${Math.round(f.minutes)} min`)),

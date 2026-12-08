@@ -1,6 +1,6 @@
 // KILN view: boot. The page refits the whole model from the snapshot in data.js (the same scripts main.ts
-// ran), prints its checksum beside board.json's, then routes between the board, a detail view, the model's
-// tests and the ledger.
+// ran), prints its checksum beside board.json's, then routes between the board, a detail view and the model's
+// tests with the ledger of every protocol.
 (function (K) {
   'use strict';
   const V = K.view;
@@ -42,9 +42,10 @@
     const covered = radar.rows.filter((r) => wl.has(r.p.slug)).length;
     const v = { FARM: 0, THIN: 0, SKIP: 0 };
     radar.rows.forEach((r) => v[r.farm.verdict]++);
+    const aside = radar.all.filter((r) => r.lane === 'aside').sort((a, b) => b.p.tvl_usd - a.p.tvl_usd).slice(0, 2);
     const brief = [
       ['Working radar', `${covered}/${s.watchlist.length} watchlist rows + ${radar.rows.length - covered} pre-token rows below or off the list; screens = board.json (checksum).`],
-      ['Value from the snapshot', 'TVL, 7-day growth and years with no token enter every value; traded tokens are kept apart as comparables.'],
+      ['Traded kept apart', `${n.comp} traded tokens price the curve, ${n.traded || 0} more record one: none ranked. ${n.aside || 0} set aside (${aside.map((r) => `${r.p.name} ${V.money(r.p.tvl_usd)}`).join(', ')}…).`],
       ['Costed farm plans', `${radar.rows.length} plans of 5 steps, each with its $ cost and minutes; net and $/hour per deposit.`],
       ['A page to use', 'Sort any of 11 columns, 6 filters + search, a farm sandbox, and a detail view for every row.'],
       ['Honest ranges', `Held-out misses, P25–P75 bands and rank ranges printed per row; a placebo is rejected in both models.`],
@@ -75,7 +76,6 @@
       if (row) return V.detail.render(root, radar, row, () => (location.hash = 'board'));
     }
     if (path === 'evidence') return V.evidence.renderModel(root, radar);
-    if (path === 'ledger') return V.evidence.renderLedger(root, radar);
     if (query) V.board.fromHash(query);
     V.board.render(root, radar, (r) => (location.hash = `p/${encodeURIComponent(r.p.slug)}`), rerun);
   }
