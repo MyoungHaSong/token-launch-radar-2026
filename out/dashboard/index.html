@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KILN · pre-token launch radar</title>
+<link rel="stylesheet" href="styles/kiln.css">
+</head>
+<body>
+<header class="mast">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><div><h1>KILN</h1><p>Pre-token launch radar: what each protocol's token would be worth if its record held, the odds it launches in 12 months, and how to farm it.</p></div></div>
+  <div class="meta" id="meta"></div>
+</header>
+<section class="formula" id="formula"></section>
+<section class="kpis" id="kpis"></section>
+<section class="cover" id="cover">
+  <div class="card brief" id="brief" aria-label="Checked against the brief"></div>
+  <div class="card" id="curve"></div>
+  <div class="card" id="clock"></div>
+</section>
+<nav class="tabs" id="tabs">
+  <a href="#board" data-tab="board">Board</a>
+  <a href="#evidence" data-tab="evidence">Model and held-out tests</a>
+  <a href="#ledger" data-tab="ledger">All protocols: traded and set aside</a>
+</nav>
+<main id="view"></main>
+<footer class="foot">Data: DefiLlama /protocols snapshot, frozen. Implied values are this radar's own model claims, not advice; DefiLlama's record is not proof, so a protocol here records no token, which is not the same as having none.</footer>
+<script src="../data.js"></script>
+<script src="model/stats.js"></script>
+<script src="model/universe.js"></script>
+<script src="model/size-curve.js"></script>
+<script src="model/token-clock.js"></script>
+<script src="model/farm-plan.js"></script>
+<script src="model/radar.js"></script>
+<script src="view/format.js"></script>
+<script src="view/charts.js"></script>
+<script src="view/board.js"></script>
+<script src="view/detail.js"></script>
+<script src="view/evidence.js"></script>
+<script src="view/app.js"></script>
+</body>
+</html>
